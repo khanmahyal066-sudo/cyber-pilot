@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cyber Pilot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #F7F8FB;
+    --surface: #FFFFFF;
+    --border: #E7E9EF;
+    --text: #14161B;
+    --text-dim: #6B7280;
+    --blue: #2D5BFF;
+    --blue-dark: #1D3FCC;
+    --blue-soft: #EEF2FF;
+    --mint: #0FBF9F;
+    --mint-soft: #E6FBF6;
+    --amber: #E08A2E;
+    --amber-soft: #FCF1E3;
+    --pink: #D8447A;
+    --pink-soft: #FDEEF3;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+  }
+  h1,h2,.display{font-family:'Space Grotesk',sans-serif;}
+
+  @keyframes fadeUp{ from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);} }
+  @keyframes fadeIn{ from{opacity:0;} to{opacity:1;} }
+  .anim{animation:fadeUp 0.55s ease both;}
+  .anim2{animation-delay:0.08s;}
+  .anim3{animation-delay:0.16s;}
+  .anim4{animation-delay:0.24s;}
+
+  header{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:18px 40px;
+    background:rgba(255,255,255,0.85);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--border);
+    position:sticky; top:0; z-index:10;
+  }
+  .brand{display:flex; align-items:center; gap:10px;}
+  .brand-mark{
+    width:32px; height:32px; border-radius:9px;
+    background:var(--blue);
+    display:flex; align-items:center; justify-content:center;
+    color:#fff;
+    box-shadow:0 4px 10px rgba(45,91,255,0.28);
+  }
+  .brand-name{font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:17px;}
+  .brand-name span{color:var(--text-dim); font-weight:500;}
+  .status-pill{
+    display:flex; align-items:center; gap:6px;
+    background:var(--mint-soft); color:#0A8E75;
+    font-size:12.5px; font-weight:500;
+    padding:6px 12px; border-radius:100px;
+  }
+  .status-pill .dot{width:6px; height:6px; border-radius:50%; background:#0FBF9F; animation:pulse 2s ease-in-out infinite;}
+  @keyframes pulse{ 0%,100%{opacity:1;} 50%{opacity:0.35;} }
+
+  .top-nav{display:flex; align-items:center; gap:4px;}
+  .top-nav a{
+    font-size:13.5px; font-weight:500; color:var(--text-dim);
+    padding:8px 14px; border-radius:9px; text-decoration:none;
+    transition:background 0.15s, color 0.15s;
+  }
+  .top-nav a:hover{background:var(--bg); color:var(--text);}
+  .top-nav a.active{background:var(--blue-soft); color:var(--blue);}
+
+  main{max-width:800px; margin:0 auto; padding:0 24px 60px;}
+
+  .hero-section{
+    max-width:1100px; margin:0 auto;
+    padding:64px 24px 56px;
+    position:relative;
+  }
+  .hero-section::before{
+    content:'';
+    position:absolute; top:-60px; left:50%; transform:translateX(-50%);
+    width:900px; height:500px;
+    background:radial-gradient(ellipse at center, rgba(45,91,255,0.07) 0%, rgba(45,91,255,0) 68%);
+    pointer-events:none; z-index:0;
+  }
+  .trust-line{
+    display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+    margin-top:20px; font-size:12.5px; color:var(--text-dim);
+  }
+  .trust-line .sep{opacity:0.5;}
+  .trust-line svg{color:var(--mint); flex-shrink:0;}
+  .trust-item{display:flex; align-items:center; gap:5px;}
+
+  @keyframes floatY{ 0%,100%{transform:translateY(0);} 50%{transform:translateY(-6px);} }
+  .float-badge{animation:floatY 4s ease-in-out infinite;}
+  .float-badge.b2{animation-delay:1.2s;}
+  .mock-live{
+    margin-left:auto; display:flex; align-items:center; gap:5px;
+    font-size:10.5px; color:var(--mint); font-weight:600;
+  }
+  .mock-live .dot{width:5px; height:5px; border-radius:50%; background:var(--mint); animation:pulse 2s ease-in-out infinite;}
+  .hero-grid{
+    display:grid; grid-template-columns:1.05fr 0.95fr;
+    gap:48px; align-items:center;
+    position:relative; z-index:1;
+  }
+  .hero-rings{
+    position:absolute; top:50%; left:28%; transform:translate(-50%,-50%);
+    width:420px; height:420px; pointer-events:none; z-index:0;
+  }
+  .hero-rings circle{fill:none; stroke:var(--blue); }
+  .hero-rings .r1{opacity:0.05;}
+  .hero-rings .r2{opacity:0.045;}
+  .hero-rings .r3{opacity:0.04;}
+  .hero-text{position:relative; z-index:1;}
+  .hero-badge{
+    display:inline-flex; align-items:center; gap:6px;
+    font-size:12.5px; font-weight:500; color:var(--blue);
+    background:var(--blue-soft); padding:6px 14px; border-radius:100px;
+    margin-bottom:18px;
+  }
+  .hero-text h1{
+    font-size:42px; font-weight:700; line-height:1.14; margin:0 0 16px;
+    letter-spacing:-0.7px;
+  }
+  .hero-text h1 .accent{
+    color:var(--blue);
+    background:linear-gradient(180deg, transparent 62%, var(--blue-soft) 62%);
+  }
+  .hero-text p{
+    color:var(--text-dim); font-size:16.5px; line-height:1.65;
+    max-width:460px; margin:0 0 22px;
+  }
+  .benefit-list{
+    list-style:none; padding:0; margin:0 0 30px;
+    display:flex; flex-direction:column; gap:10px;
+  }
+  .benefit-list li{
+    display:flex; align-items:center; gap:10px;
+    font-size:14.5px; font-weight:500; color:var(--text);
+  }
+  .benefit-list .check{
+    width:19px; height:19px; border-radius:50%; flex-shrink:0;
+    background:var(--mint-soft); color:var(--mint);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .hero-ctas{display:flex; gap:12px; flex-wrap:wrap;}
+  .btn-primary, .btn-secondary{
+    font-family:'Inter',sans-serif;
+    font-size:14.5px; font-weight:600;
+    padding:13px 22px;
+    border-radius:11px;
+    cursor:pointer;
+    display:inline-flex; align-items:center; gap:8px;
+    transition:transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+    text-decoration:none;
+  }
+  .btn-primary{
+    background:var(--blue); color:#fff; border:1px solid var(--blue);
+    box-shadow:0 10px 24px rgba(45,91,255,0.28);
+  }
+  .btn-primary:hover{background:var(--blue-dark); transform:translateY(-1px);}
+  .btn-secondary{
+    background:var(--surface); color:var(--text); border:1px solid var(--border);
+  }
+  .btn-secondary:hover{border-color:var(--blue); transform:translateY(-1px);}
+
+  /* Hero visual mockup */
+  .hero-visual{position:relative; z-index:1;}
+  .mock-window{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:18px;
+    box-shadow:0 30px 70px rgba(20,22,27,0.10), 0 6px 16px rgba(20,22,27,0.05);
+    overflow:hidden;
+    transform:rotate(1deg);
+  }
+  .mock-bar{
+    display:flex; align-items:center; gap:6px;
+    padding:12px 16px;
+    border-bottom:1px solid var(--border);
+  }
+  .mock-dot{width:9px; height:9px; border-radius:50%; background:var(--border);}
+  .mock-title{
+    margin-left:6px; font-size:12px; color:var(--text-dim); font-weight:500;
+  }
+  .mock-body{padding:20px;}
+  .mock-row{display:flex; gap:10px; margin-bottom:16px; max-width:90%;}
+  .mock-row.user{margin-left:auto; flex-direction:row-reverse;}
+  .mock-avatar{
+    width:24px; height:24px; border-radius:7px; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .mock-row.ai .mock-avatar{background:var(--blue-soft); color:var(--blue);}
+  .mock-row.user .mock-avatar{background:#F0F1F4; color:var(--text-dim);}
+  .mock-bubble{
+    padding:10px 13px; border-radius:12px; font-size:13px; line-height:1.5;
+  }
+  .mock-row.ai .mock-bubble{background:#F5F6F9; color:var(--text); border-top-left-radius:4px;}
+  .mock-row.user .mock-bubble{background:var(--blue); color:#fff; border-top-right-radius:4px;}
+  .mock-tag{
+    display:inline-block; font-size:10.5px; font-weight:600; color:var(--mint);
+    background:var(--mint-soft); padding:5px 10px; border-radius:100px; margin-top:2px;
+  }
+  .float-badge{
+    position:absolute;
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:12px; padding:9px 13px;
+    font-size:12px; font-weight:600;
+    box-shadow:0 12px 28px rgba(20,22,27,0.08);
+    display:flex; align-items:center; gap:7px;
+  }
+  .float-badge.b1{top:-14px; right:12px; color:var(--mint);}
+  .float-badge.b2{bottom:-14px; left:-18px; color:var(--amber);}
+
+  .features-wrap{position:relative;}
+  .flight-path{
+    position:absolute; top:19px; left:0; width:100%; height:2px;
+    z-index:0; pointer-events:none;
+  }
+  .flight-path path{
+    fill:none; stroke:var(--border); stroke-width:2; stroke-dasharray:5 6;
+  }
+  .features{
+    display:grid; grid-template-columns:repeat(3,1fr);
+    gap:14px; margin-bottom:32px;
+    position:relative; z-index:1;
+  }
+  .feature{position:relative;}
+  .waypoint{
+    position:absolute; top:-11px; left:16px;
+    width:20px; height:20px; border-radius:50%;
+    background:var(--surface); border:2px solid var(--blue);
+    color:var(--blue); font-size:10px; font-weight:700;
+    font-family:'Space Grotesk',sans-serif;
+    display:flex; align-items:center; justify-content:center;
+    z-index:2;
+  }
+  .feature{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:20px 16px;
+    text-align:left;
+    cursor:pointer;
+    transition:transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  }
+  .feature:hover{
+    transform:translateY(-3px);
+    border-color:var(--border);
+    box-shadow:0 10px 24px rgba(20,22,27,0.06);
+  }
+  .feature .icon{
+    width:38px; height:38px; border-radius:10px;
+    display:flex; align-items:center; justify-content:center;
+    margin-bottom:14px;
+    transition:transform 0.18s ease;
+  }
+  .feature:hover .icon{transform:scale(1.08);}
+  .feature.f1 .icon{background:var(--blue-soft); color:var(--blue);}
+  .feature.f2 .icon{background:var(--amber-soft); color:var(--amber);}
+  .feature.f3 .icon{background:var(--pink-soft); color:var(--pink);}
+  .feature h3{font-size:14.5px; font-weight:600; margin:0 0 4px;}
+  .feature p{font-size:12.5px; color:var(--text-dim); margin:0; line-height:1.5;}
+
+  .chatcard{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:20px;
+    overflow:hidden;
+    box-shadow:0 24px 60px rgba(20,22,27,0.07), 0 4px 12px rgba(20,22,27,0.04);
+  }
+  .chat-head{
+    padding:16px 22px;
+    border-bottom:1px solid var(--border);
+    font-size:13px; color:var(--text-dim); font-weight:500;
+    display:flex; align-items:center; gap:8px;
+  }
+  .log{
+    padding:26px;
+    max-height:440px;
+    overflow-y:auto;
+    display:flex; flex-direction:column; gap:20px;
+  }
+  .row{display:flex; gap:12px; max-width:88%; animation:fadeUp 0.35s ease both;}
+  .row.ai{max-width:96%;}
+  .row.user{align-self:flex-end; flex-direction:row-reverse;}
+  .avatar{
+    width:30px; height:30px; border-radius:9px; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .row.ai .avatar{background:var(--blue-soft); color:var(--blue);}
+  .row.user .avatar{background:#F0F1F4; color:var(--text-dim);}
+  .bubble{
+    padding:13px 16px;
+    border-radius:14px;
+    font-size:14.5px; line-height:1.65;
+    white-space:pre-wrap;
+  }
+  .row.ai .bubble{background:#F5F6F9; color:var(--text); border-top-left-radius:4px;}
+  .row.user .bubble{background:var(--blue); color:#fff; border-top-right-radius:4px;}
+  .row.error .bubble{background:#FDEEEE; color:#B3261E;}
+
+  /* Structured AI response */
+  .answer-card{
+    background:#F5F6F9;
+    border-radius:14px; border-top-left-radius:4px;
+    padding:4px 0 4px;
+    display:flex; flex-direction:column;
+    overflow:hidden;
+  }
+  .a-section{
+    border-bottom:1px solid rgba(20,22,27,0.07);
+    border-left:3px solid transparent;
+  }
+  .a-section:last-child{border-bottom:none;}
+  .a-section.explanation{border-left-color:var(--blue);}
+  .a-section.technical{border-left-color:var(--pink);}
+  .a-section.example{border-left-color:var(--mint);}
+  .a-section.mistakes{border-left-color:var(--amber);}
+  .a-section.related{border-left-color:#7C5CFF;}
+  .a-head{
+    display:flex; align-items:center; gap:7px;
+    font-size:12px; font-weight:700; letter-spacing:0.3px;
+    text-transform:uppercase;
+    padding:13px 16px 13px 13px;
+    cursor:pointer;
+    user-select:none;
+  }
+  .a-head .chev{
+    margin-left:auto; transition:transform 0.2s ease; color:var(--text-dim); flex-shrink:0;
+  }
+  .a-section.collapsed .a-head .chev{transform:rotate(-90deg);}
+  .a-section.locked .a-head{cursor:default;}
+  .a-section.locked .chev{display:none;}
+  .a-head.explanation{color:var(--blue);}
+  .a-head.technical{color:var(--pink);}
+  .a-head.example{color:var(--mint);}
+  .a-head.mistakes{color:var(--amber);}
+  .a-head.related{color:#7C5CFF;}
+  .a-content{
+    padding:0 16px 16px 13px;
+    max-height:800px;
+    overflow:hidden;
+    transition:max-height 0.25s ease, padding 0.2s ease, opacity 0.2s ease;
+  }
+  .a-section.collapsed .a-content{max-height:0; padding-top:0; padding-bottom:0; opacity:0;}
+  .a-body{font-size:14.5px; line-height:1.65; color:var(--text); white-space:pre-wrap;}
+  .code-wrap{position:relative;}
+  .a-body.code{
+    font-family:'Space Grotesk',monospace;
+    background:#14161B; color:#E6E8EB;
+    padding:14px 44px 14px 14px; border-radius:10px;
+    font-size:13px; overflow-x:auto;
+  }
+  .copy-btn{
+    position:absolute; top:8px; right:8px;
+    background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.12);
+    color:#C7CBD4; border-radius:7px;
+    padding:5px 7px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    transition:background 0.15s;
+  }
+  .copy-btn:hover{background:rgba(255,255,255,0.16);}
+  .copy-btn.copied{color:var(--mint);}
+  .a-mistakes{list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:8px;}
+  .a-mistakes li{
+    display:flex; gap:8px; font-size:14px; line-height:1.5; color:var(--text);
+  }
+  .a-mistakes li::before{content:'!'; flex-shrink:0; width:16px; height:16px; border-radius:50%; background:var(--amber-soft); color:var(--amber); font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center; margin-top:1px;}
+  .a-topics{display:flex; flex-wrap:wrap; gap:8px;}
+  .a-topic{
+    font-size:12.5px; font-weight:500; color:#5B3FE0;
+    background:#F1EEFE; padding:6px 12px; border-radius:100px;
+    cursor:pointer; border:1px solid transparent;
+    transition:border-color 0.15s, transform 0.1s;
+    display:inline-flex; align-items:center; gap:5px;
+  }
+  .a-topic:hover{border-color:#7C5CFF; transform:translateY(-1px);}
+
+  .typing{display:inline-flex; gap:4px; padding:4px 0;}
+  .typing span{width:6px; height:6px; border-radius:50%; background:var(--text-dim); animation:bounce 1.2s infinite ease-in-out;}
+  .typing span:nth-child(2){animation-delay:0.15s;}
+  .typing span:nth-child(3){animation-delay:0.3s;}
+  @keyframes bounce{ 0%,60%,100%{transform:translateY(0); opacity:0.4;} 30%{transform:translateY(-4px); opacity:1;} }
+
+  .inputbar{
+    display:flex; align-items:center; gap:10px;
+    padding:16px 20px;
+    border-top:1px solid var(--border);
+  }
+  .inputbar input{
+    flex:1;
+    border:1px solid var(--border);
+    background:var(--bg);
+    border-radius:10px;
+    padding:12px 14px;
+    font-size:14px;
+    font-family:'Inter',sans-serif;
+    outline:none;
+    color:var(--text);
+    transition:border-color 0.15s, box-shadow 0.15s;
+  }
+  .inputbar input:focus{border-color:var(--blue); box-shadow:0 0 0 3px var(--blue-soft);}
+  .inputbar button{
+    background:var(--blue);
+    color:#fff;
+    border:none;
+    border-radius:10px;
+    font-weight:600;
+    font-size:13.5px;
+    padding:12px 20px;
+    cursor:pointer;
+    transition:background 0.15s, transform 0.1s;
+    display:flex; align-items:center; gap:6px;
+  }
+  .inputbar button:hover:not(:disabled){background:var(--blue-dark);}
+  .inputbar button:active:not(:disabled){transform:scale(0.97);}
+  .inputbar button:disabled{opacity:0.5; cursor:default;}
+
+  footer{
+    text-align:center; padding:32px 24px; color:var(--text-dim); font-size:12.5px;
+    border-top:1px solid var(--border); margin-top:8px;
+  }
+  footer .foot-main{font-weight:500; color:var(--text);}
+
+  @media (max-width:640px){
+    .features{grid-template-columns:1fr;}
+    .flight-path{display:none;}
+    .hero-grid{grid-template-columns:1fr; gap:36px;}
+    .hero-visual{order:-1;}
+    .mock-window{transform:none;}
+    .hero-text h1{font-size:28px;}
+    .hero-text p{max-width:none;}
+    .float-badge{display:none;}
+    header{padding:16px 20px;}
+  }
+</style>
+</head>
+<body>
+
+<header class="anim">
+  <div class="brand">
+    <div class="brand-mark">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+    </div>
+    <div class="brand-name">Cyber Pilot <span>· AI copilot</span></div>
+  </div>
+  <nav class="top-nav">
+    <a href="index.html">Dashboard</a>
+    <a href="assistant.html" class="active">Assistant</a>
+  </nav>
+  <div class="status-pill"><span class="dot"></span>Online</div>
+</header>
+
+<div class="hero-section">
+  <div class="hero-grid">
+    <svg class="hero-rings" viewBox="0 0 420 420">
+      <circle class="r1" cx="210" cy="210" r="80"/>
+      <circle class="r2" cx="210" cy="210" r="140"/>
+      <circle class="r3" cx="210" cy="210" r="200"/>
+    </svg>
+
+    <div class="hero-text anim">
+      <div class="hero-badge">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>
+        Built only for Linux &amp; cybersecurity
+      </div>
+      <h1>The AI copilot that actually knows <span class="accent">Kali Linux</span></h1>
+      <p>Unlike a general chatbot, Cyber Pilot is built specifically for beginners learning Linux and cybersecurity — it explains terminal errors, commands, and code the way a mentor would, not a search engine.</p>
+      <ul class="benefit-list">
+        <li><span class="check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>Solve Kali Linux errors faster</li>
+        <li><span class="check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>Learn ethical hacking step by step</li>
+        <li><span class="check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>Analyze code for security issues</li>
+        <li><span class="check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>Get explanations built for cybersecurity, not generic answers</li>
+      </ul>
+      <div class="hero-ctas">
+        <a href="#chat" class="btn-primary">
+          Launch Cyber Pilot
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
+        <a href="#features" class="btn-secondary">See What It Can Do</a>
+      </div>
+      <div class="trust-line">
+        <span class="trust-item"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>No signup needed</span>
+        <span class="sep">·</span>
+        <span class="trust-item"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Free to use</span>
+        <span class="sep">·</span>
+        <span class="trust-item"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Made for beginners</span>
+      </div>
+    </div>
+
+    <div class="hero-visual anim anim2">
+      <div class="float-badge b1">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        Instant answers
+      </div>
+      <div class="mock-window">
+        <div class="mock-bar">
+          <span class="mock-dot"></span><span class="mock-dot"></span><span class="mock-dot"></span>
+          <span class="mock-title">Cyber Pilot assistant</span>
+          <span class="mock-live"><span class="dot"></span>Live</span>
+        </div>
+        <div class="mock-body">
+          <div class="mock-row user">
+            <div class="mock-avatar">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+            </div>
+            <div class="mock-bubble">airmon-ng wlan0 gives an error</div>
+          </div>
+          <div class="mock-row ai">
+            <div class="mock-avatar">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>
+            </div>
+            <div>
+              <div class="mock-bubble">That usually means your wireless adapter doesn't support monitor mode, or another process is blocking it. Try...</div>
+              <span class="mock-tag">Explained simply</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="float-badge b2">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/></svg>
+        Beginner-friendly
+      </div>
+    </div>
+  </div>
+</div>
+
+<main>
+
+  <div class="features-wrap" id="features">
+    <svg class="flight-path" viewBox="0 0 100 2" preserveAspectRatio="none">
+      <path d="M0,1 L100,1" vector-effect="non-scaling-stroke"/>
+    </svg>
+    <div class="features">
+      <button class="feature f1 anim anim2" data-q="I ran 'airmon-ng wlan0' and got an error. What does it mean and how do I fix it?">
+        <span class="waypoint">1</span>
+        <div class="icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+        </div>
+        <h3>Error help</h3>
+        <p>Paste a terminal error and learn why it happened.</p>
+      </button>
+      <button class="feature f2 anim anim3" data-q="Explain what the nmap command does and give me a common example.">
+        <span class="waypoint">2</span>
+        <div class="icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>
+        </div>
+        <h3>Command explainer</h3>
+        <p>Understand any Kali Linux command in plain English.</p>
+      </button>
+      <button class="feature f3 anim anim4" data-q="I'm a total beginner. What is the difference between a vulnerability scanner and a bug hunter tool?">
+        <span class="waypoint">3</span>
+        <div class="icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="6" width="8" height="12" rx="4"/><line x1="12" y1="2" x2="12" y2="6"/><line x1="4" y1="10" x2="8" y2="10"/><line x1="4" y1="14" x2="8" y2="14"/><line x1="16" y1="10" x2="20" y2="10"/><line x1="16" y1="14" x2="20" y2="14"/></svg>
+        </div>
+        <h3>Bug hunting</h3>
+        <p>Get code reviewed for bugs and simple security issues.</p>
+      </button>
+    </div>
+  </div>
+
+  <div class="chatcard anim anim3" id="chat">
+    <div class="chat-head">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      Cyber Pilot assistant
+    </div>
+    <div class="log" id="log">
+      <div class="row ai">
+        <div class="avatar">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>
+        </div>
+        <div class="bubble">Hey! Ask me a cybersecurity or Linux question, paste an error you're stuck on, or tap one of the cards above.</div>
+      </div>
+    </div>
+    <div class="inputbar">
+      <input id="userInput" type="text" placeholder="Paste your terminal error or ask a question..." />
+      <button id="sendBtn">
+        Send
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
+    </div>
+  </div>
+</main>
+
+<footer><span class="foot-main">Cyber Pilot</span> — a beginner-friendly AI copilot for cybersecurity and Linux learning</footer>
+
+<script>
+const log = document.getElementById('log');
+const input = document.getElementById('userInput');
+const sendBtn = document.getElementById('sendBtn');
+
+const aiIconSVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>';
+const userIconSVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>';
+
+function addRow(iconHTML, cls){
+  const row = document.createElement('div');
+  row.className = 'row ' + cls;
+  const avatar = document.createElement('div');
+  avatar.className = 'avatar';
+  avatar.innerHTML = iconHTML;
+  row.appendChild(avatar);
+  log.appendChild(row);
+  log.scrollTop = log.scrollHeight;
+  return row;
+}
+
+function addUserBubble(text){
+  const row = addRow(userIconSVG, 'user');
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble';
+  bubble.textContent = text;
+  row.appendChild(bubble);
+  log.scrollTop = log.scrollHeight;
+}
+
+function addTypingRow(){
+  const row = addRow(aiIconSVG, 'ai');
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble';
+  bubble.innerHTML = '<span class="typing"><span></span><span></span><span></span></span>';
+  row.appendChild(bubble);
+  return row;
+}
+
+function addErrorBubble(row, text){
+  row.classList.add('error');
+  row.innerHTML = '';
+  row.appendChild(makeAvatar(aiIconSVG));
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble';
+  bubble.textContent = text;
+  row.appendChild(bubble);
+}
+
+function makeAvatar(iconHTML){
+  const avatar = document.createElement('div');
+  avatar.className = 'avatar';
+  avatar.innerHTML = iconHTML;
+  return avatar;
+}
+
+function section(headClass, iconHTML, label, bodyHTML, opts){
+  opts = opts || {};
+  const locked = opts.locked ? ' locked' : '';
+  const collapsed = opts.collapsed ? ' collapsed' : '';
+  return '<div class="a-section ' + headClass + locked + collapsed + '">'
+    + '<div class="a-head ' + headClass + '">' + iconHTML + label
+    + (opts.locked ? '' : '<svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>')
+    + '</div>'
+    + '<div class="a-content">' + bodyHTML + '</div>'
+    + '</div>';
+}
+
+function escapeHTML(str){
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+function renderAnswer(row, answer){
+  row.innerHTML = '';
+  row.appendChild(makeAvatar(aiIconSVG));
+  const card = document.createElement('div');
+  card.className = 'answer-card';
+  let html = '';
+
+  if(answer.explanation){
+    html += section('explanation', '🧠 ', 'Explanation', '<div class="a-body">' + escapeHTML(answer.explanation) + '</div>', {locked:true});
+  }
+  if(answer.technical_details){
+    html += section('technical', '⚙️ ', 'Technical Details', '<div class="a-body">' + escapeHTML(answer.technical_details) + '</div>', {collapsed:true});
+  }
+  if(answer.example){
+    html += section('example', '💻 ', 'Example', '<div class="code-wrap"><div class="a-body code">' + escapeHTML(answer.example) + '</div><button class="copy-btn" data-code="' + encodeURIComponent(answer.example) + '"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></div>');
+  }
+  if(answer.common_mistakes && answer.common_mistakes.length){
+    const items = answer.common_mistakes.map(m => '<li>' + escapeHTML(m) + '</li>').join('');
+    html += section('mistakes', '⚠️ ', 'Common Mistakes', '<ul class="a-mistakes">' + items + '</ul>', {collapsed:true});
+  }
+  if(answer.related_topics && answer.related_topics.length){
+    const chips = answer.related_topics.map(t => '<span class="a-topic" data-topic="' + encodeURIComponent(t) + '">' + escapeHTML(t) + ' <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>').join('');
+    html += section('related', '📚 ', 'Related Topics', '<div class="a-topics">' + chips + '</div>');
+  }
+
+  card.innerHTML = html || '<div class="a-section"><div class="a-content"><div class="a-body">No response generated.</div></div></div>';
+  row.appendChild(card);
+
+  // Collapsible section toggling
+  card.querySelectorAll('.a-section:not(.locked) > .a-head').forEach(head => {
+    head.addEventListener('click', () => {
+      head.parentElement.classList.toggle('collapsed');
+    });
+  });
+
+  // Copy button
+  const copyBtn = card.querySelector('.copy-btn');
+  if(copyBtn){
+    copyBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const code = decodeURIComponent(copyBtn.dataset.code);
+      navigator.clipboard.writeText(code).then(() => {
+        copyBtn.classList.add('copied');
+        copyBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+        setTimeout(() => {
+          copyBtn.classList.remove('copied');
+          copyBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+        }, 1500);
+      });
+    });
+  }
+
+  // Clickable related topics -> ask as follow-up question
+  card.querySelectorAll('.a-topic').forEach(chip => {
+    chip.addEventListener('click', () => {
+      askAI('Explain ' + decodeURIComponent(chip.dataset.topic) + ' for a beginner in cybersecurity/Linux.');
+    });
+  });
+
+  log.scrollTop = log.scrollHeight;
+}
+
+function saveToHistory(question){
+  try{
+    const history = JSON.parse(localStorage.getItem('cyberpilot_history') || '[]');
+    history.push({ q: question, t: Date.now() });
+    localStorage.setItem('cyberpilot_history', JSON.stringify(history.slice(-50)));
+  }catch(e){ /* localStorage unavailable, skip silently */ }
+}
+
+async function askAI(question){
+  saveToHistory(question);
+  sendBtn.disabled = true;
+  addUserBubble(question);
+  const row = addTypingRow();
+
+  try{
+    const response = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question: question })
+    });
+    const data = await response.json();
+    if(!response.ok){
+      addErrorBubble(row, data.error || "Something went wrong. Please try again.");
+      return;
+    }
+    if(typeof data.answer === 'string'){
+      renderAnswer(row, { explanation: data.answer, technical_details:'', example:'', common_mistakes:[], related_topics:[] });
+    }else{
+      renderAnswer(row, data.answer);
+    }
+  }catch(err){
+    addErrorBubble(row, "Connection error: " + err.message);
+  }finally{
+    sendBtn.disabled = false;
+    log.scrollTop = log.scrollHeight;
+  }
+}
+
+sendBtn.addEventListener('click', () => {
+  const q = input.value.trim();
+  if(!q) return;
+  input.value = '';
+  askAI(q);
+});
+input.addEventListener('keydown', (e) => { if(e.key === 'Enter'){ sendBtn.click(); } });
+document.querySelectorAll('.feature').forEach(btn => {
+  btn.addEventListener('click', () => askAI(btn.dataset.q));
+});
+
+// If arriving from a Dashboard quick-access link (assistant.html?q=...), auto-ask it
+const params = new URLSearchParams(window.location.search);
+const incomingQ = params.get('q');
+if(incomingQ){
+  askAI(incomingQ);
+  window.history.replaceState({}, '', 'assistant.html');
+}
+</script>
+</body>
+</html>
